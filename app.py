@@ -4,10 +4,11 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field, field_validator, ConfigDict
+from pydantic import BaseModel, Field, field_validator, ConfigDict, StrictBool
+from typing import Literal
 from psycopg_pool import AsyncConnectionPool
 
-PRIVACY_VERSION = "2026-11-v1"
+PRIVACY_VERSION = "2026-11-v2"
 
 
 @asynccontextmanager
@@ -20,7 +21,7 @@ async def lifespan(app):
         await app.state.pool.close()
 
 
-app = FastAPI(title="Face Recognition API", version="0.1.0", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(title="Face Recognition API", version="0.2.0", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 origins = [x.strip() for x in os.getenv("FRONTEND_ORIGINS", "http://localhost:5173").split(",") if x.strip()]
 app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET","POST"], allow_headers=["Content-Type"], allow_credentials=False)
 
@@ -31,7 +32,10 @@ class DemoRequest(BaseModel):
     email: str = Field(min_length=3, max_length=254)
     organization: str = Field(min_length=2, max_length=160)
     message: str = Field(default="", max_length=1000)
-    consent: bool
+    consent: StrictBool
+    international_consent: StrictBool
+    privacy_version: Literal["2026-11-v2"]
+    purpose: Literal["demo", "privacy"] = "demo"
     website: str = Field(default="", max_length=200)
 
     @field_validator("name", "organization", "email", "message", mode="before")
@@ -59,19 +63,25 @@ async def health(request: Request):
 
 @app.post("/v1/demo-requests", status_code=202)
 async def submit(data: DemoRequest, request: Request):
-    if not data.consent:
-        raise HTTPException(422, "Aceite o aviso de privacidade")
+    if not data.consent or not data.international_consent:
+        raise HTTPException(422, "Confirme as autorizações informadas")
+    if request.headers.get("origin") and request.headers["origin"] not in origins:
+        raise HTTPException(403, "Origem não autorizada")
     if data.website:
         return {"status": "received"}
     if os.getenv("DEMO_REQUESTS_ENABLED", "false").lower() != "true":
         raise HTTPException(503, "Formulário temporariamente indisponível")
     try:
         async with request.app.state.pool.connection() as conn:
+            await conn.execute("SELECT pg_advisory_xact_lock(726194501)")
+            total = await conn.execute("SELECT count(*) FROM demo_requests WHERE created_at > now() - interval '1 hour'")
+            if (await total.fetchone())[0] >= 100:
+                raise HTTPException(429, "Limite temporário de solicitações")
             await conn.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (data.email,))
             cursor = await conn.execute("SELECT count(*) FROM demo_requests WHERE email=%s AND created_at > now() - interval '1 hour'", (data.email,))
             if (await cursor.fetchone())[0] >= 3:
                 raise HTTPException(429, "Limite temporário de solicitações")
-            await conn.execute("INSERT INTO demo_requests(name,email,organization,message,privacy_version) VALUES (%s,%s,%s,%s,%s)", (data.name,data.email,data.organization,data.message,PRIVACY_VERSION))
+            await conn.execute("INSERT INTO demo_requests(name,email,organization,message,privacy_version) VALUES (%s,%s,%s,%s,%s)", (data.name,data.email,data.organization,("[PRIVACIDADE] " if data.purpose == "privacy" else "") + data.message[:985],PRIVACY_VERSION))
     except HTTPException:
         raise
     except Exception:

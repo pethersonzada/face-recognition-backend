@@ -8,7 +8,7 @@ Python 3.12, `pip install -r requirements.txt`, configure as variáveis de ambie
 
 No Neon, aplique schema.sql com a conta administrativa. No Render use uma credencial de serviço com privilégios mínimos. Nunca versione DATABASE_URL. Configure FRONTEND_ORIGINS com a origem HTTPS exata do site.
 
-GET /health verifica conectividade com o banco. POST /v1/demo-requests valida formulário, consentimento e intervalo por e-mail. A coleta de contatos permanece desativada por padrão (DEMO_REQUESTS_ENABLED=false) até o responsável definir canal de direitos e retenção, e revisar proteção contra abuso.
+GET /health verifica conectividade com o banco. POST /v1/demo-requests valida formulário, consentimento e intervalo por e-mail. A coleta exige consentimento explícito, versão do aviso e autorização separada para transferência internacional. O formulário serve também como canal de direitos. O operador deve revisar contatos no Neon, responder solicitações e excluir dados quando não forem necessários, com revisão em até 90 dias. A adequação jurídica, identificação formal do controlador e rotinas de retenção devem ser confirmadas pelo responsável. Não há painel administrativo público. O limite global é 100 solicitações por hora; o limite por e-mail é 3. A coleta fica desativada por padrão em instalações novas.
 
 ## Projetos relacionados
 
