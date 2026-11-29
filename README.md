@@ -1,3 +1,5 @@
+![Face Recognition](assets/brand.svg)
+
 # Face Recognition | Backend
 
 API FastAPI para solicitações comerciais, separada da aplicação desktop. Não recebe fotos, descritores biométricos ou registros de presença. Tabelas de organizações e terminais reservadas para integração futura.
@@ -16,3 +18,5 @@ GET /health verifica conectividade com o banco. POST /v1/demo-requests valida fo
 - [Desktop](https://github.com/pethersonzada/face-recognition-desktop)
 
 Testes: `python -m unittest discover -s tests -v`.
+
+Identidade visual compartilhada: `assets/brand.svg` (GET /brand.svg). O endpoint `/health` verifica a conexão real com PostgreSQL sem expor detalhes do banco.

@@ -1,6 +1,8 @@
 import os
 import re
 from contextlib import asynccontextmanager
+from pathlib import Path
+from fastapi.responses import FileResponse
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -49,6 +51,11 @@ class DemoRequest(BaseModel):
         if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", value):
             raise ValueError("E-mail inválido")
         return value.lower()
+
+
+@app.get("/brand.svg", include_in_schema=False)
+async def brand():
+    return FileResponse(Path(__file__).resolve().parent / "assets" / "brand.svg", media_type="image/svg+xml", headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "public, max-age=86400"})
 
 
 @app.get("/health")
