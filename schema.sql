@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS demo_requests (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), name varchar(120) NOT NULL, email varchar(254) NOT NULL, organization varchar(160) NOT NULL, message varchar(1000) NOT NULL DEFAULT '', privacy_version varchar(32) NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), status varchar(20) NOT NULL DEFAULT 'new' CHECK(status IN ('new','contacted','closed')));
+CREATE INDEX IF NOT EXISTS demo_requests_created_idx ON demo_requests(created_at DESC);
+CREATE INDEX IF NOT EXISTS demo_requests_email_idx ON demo_requests(email,created_at DESC);
+CREATE TABLE IF NOT EXISTS organizations (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), name varchar(160) NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS terminals (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), organization_id uuid NOT NULL REFERENCES organizations(id), label varchar(120) NOT NULL, active boolean NOT NULL DEFAULT true, created_at timestamptz NOT NULL DEFAULT now(), UNIQUE(organization_id,id));

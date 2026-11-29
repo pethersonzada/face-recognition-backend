@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: face-recognition-backend
+    runtime: python
+    plan: free
+    region: ohio
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: FRONTEND_ORIGINS
+        sync: false
+      - key: DEMO_REQUESTS_ENABLED
+        value: "false"
