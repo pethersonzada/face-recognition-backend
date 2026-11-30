@@ -20,3 +20,7 @@ GET /health verifica conectividade com o banco. POST /v1/demo-requests valida fo
 Testes: `python -m unittest discover -s tests -v`.
 
 Identidade visual compartilhada: `assets/brand.svg` (GET /brand.svg). O endpoint `/health` verifica a conexão real com PostgreSQL sem expor detalhes do banco.
+
+## Diagnóstico de disponibilidade
+
+Com o servidor local iniciado, execute `curl -i http://127.0.0.1:8000/health`. O resultado depende também da conexão PostgreSQL. Investigue falhas de configuração e conectividade no ambiente autorizado, sem publicar credenciais ou criar solicitações comerciais reais como teste de disponibilidade.
