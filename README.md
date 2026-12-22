@@ -24,3 +24,7 @@ Identidade visual compartilhada: `assets/brand.svg` (GET /brand.svg). O endpoint
 ## Diagnóstico de disponibilidade
 
 Com o servidor local iniciado, execute `curl -i http://127.0.0.1:8000/health`. O resultado depende também da conexão PostgreSQL. Investigue falhas de configuração e conectividade no ambiente autorizado, sem publicar credenciais ou criar solicitações comerciais reais como teste de disponibilidade.
+
+### Identidade visual
+
+As logos oficiais estão disponíveis em `/brand/light.png` e `/brand/dark.png`. A rota legada `/brand.svg` permanece por compatibilidade.

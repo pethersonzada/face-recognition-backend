@@ -94,3 +94,13 @@ async def submit(data: DemoRequest, request: Request):
     except Exception:
         raise HTTPException(503, "Serviço temporariamente indisponível")
     return {"status": "received"}
+
+
+@app.get("/brand/light.png", include_in_schema=False)
+async def brand_light():
+    return FileResponse(Path(__file__).resolve().parent / "assets" / "face_recognition_logo_claro.png", media_type="image/png", headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "public, max-age=86400"})
+
+
+@app.get("/brand/dark.png", include_in_schema=False)
+async def brand_dark():
+    return FileResponse(Path(__file__).resolve().parent / "assets" / "face_recognition_logo_escuro.png", media_type="image/png", headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "public, max-age=86400"})
