@@ -15,7 +15,7 @@ GET /health verifica conectividade com o banco. POST /v1/demo-requests valida fo
 ## Projetos relacionados
 
 - [Frontend](https://github.com/pethersonzada/face-recognition-frontend)
-- [Desktop](https://github.com/pethersonzada/face-recognition-desktop)
+- [Desktop e frontend unificados](https://github.com/pethersonzada/face-recognition-frontend)
 
 Testes: `python -m unittest discover -s tests -v`.
 
